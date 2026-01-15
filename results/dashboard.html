@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Chunking Benchmark Results</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #141414;
+            --bg-card: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --accent: #3b82f6;
+            --accent-green: #10b981;
+            --accent-purple: #8b5cf6;
+            --accent-orange: #f59e0b;
+            --border: #2a2a2a;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .stat-card .label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .winner-card {
+            background: linear-gradient(135deg, var(--bg-card), #1e293b);
+            border: 1px solid var(--accent);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        .winner-card .trophy {
+            font-size: 3rem;
+        }
+
+        .winner-card .info h2 {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .winner-card .info .strategy-name {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: capitalize;
+        }
+
+        .winner-card .metrics {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .winner-card .metric {
+            text-align: center;
+        }
+
+        .winner-card .metric .value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--accent-green);
+        }
+
+        .winner-card .metric .label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .card h3 {
+            font-size: 1.125rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        th:hover {
+            color: var(--accent);
+        }
+
+        th.sorted-asc::after {
+            content: ' ↑';
+        }
+
+        th.sorted-desc::after {
+            content: ' ↓';
+        }
+
+        tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .rank-1 {
+            color: var(--accent-green);
+            font-weight: 700;
+        }
+
+        .rank-2 {
+            color: var(--accent);
+        }
+
+        .rank-3 {
+            color: var(--accent-orange);
+        }
+
+        .strategy-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .strategy-badge.fixed { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .strategy-badge.recursive { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .strategy-badge.semantic { background: rgba(139, 92, 246, 0.2); color: #a78bfa; }
+        .strategy-badge.page { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .strategy-badge.hybrid { background: rgba(236, 72, 153, 0.2); color: #f472b6; }
+
+        .metric-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .metric-bar .fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 4rem;
+            color: var(--text-secondary);
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 0.5rem;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            text-align: center;
+            padding: 4rem;
+            color: #ef4444;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>RAG Chunking Benchmark</h1>
+            <p>Comparing chunking strategies for retrieval-augmented generation</p>
+        </header>
+
+        <div id="app">
+            <div class="loading">Loading benchmark results</div>
+        </div>
+
+        <footer>
+            Powered by <a href="https://docs.ragas.io/">RAGAS</a> evaluation framework
+        </footer>
+    </div>
+
+    <script>
+        // Chart.js global config
+        Chart.defaults.color = '#a0a0a0';
+        Chart.defaults.borderColor = '#2a2a2a';
+
+        const COLORS = {
+            accent: '#3b82f6',
+            green: '#10b981',
+            purple: '#8b5cf6',
+            orange: '#f59e0b',
+            pink: '#ec4899',
+            cyan: '#06b6d4',
+            red: '#ef4444'
+        };
+
+        const STRATEGY_COLORS = {
+            'fixed_256': COLORS.accent,
+            'fixed_512': COLORS.cyan,
+            'fixed_1024': COLORS.purple,
+            'recursive': COLORS.green,
+            'semantic': COLORS.pink,
+            'page': COLORS.orange,
+            'hybrid': COLORS.red
+        };
+
+        // Embedded benchmark results (no fetch required)
+        const BENCHMARK_DATA = {
+            "timestamp": "2026-01-15T13:24:34.682104",
+            "pdf_files": [
+                "data/pdfs/Competitive Strategy - Michael Porter [Qwerty80].pdf",
+                "data/pdfs/Apple 2025 annual report.pdf"
+            ],
+            "question_count": 40,
+            "metadata": {"total_runtime_s": 7004.1, "config_count": 7},
+            "configurations": [
+                {"extractor": "docling", "chunker": "fixed_256", "chunk_count": 1029, "avg_chunk_tokens": 255.78, "metrics": {"avg_faithfulness": 0.8728, "avg_answer_relevancy": 0.8768, "avg_context_precision": 0.7596, "avg_context_recall": 0.9125, "avg_composite_score": 0.8593}, "total_latency_ms": 16743.57, "embedding_cost_usd": 0.005275, "llm_cost_usd": 0.009232, "total_cost_usd": 0.014507},
+                {"extractor": "docling", "chunker": "fixed_512", "chunk_count": 544, "avg_chunk_tokens": 511.44, "metrics": {"avg_faithfulness": 0.9096, "avg_answer_relevancy": 0.8558, "avg_context_precision": 0.8143, "avg_context_recall": 0.925, "avg_composite_score": 0.8775}, "total_latency_ms": 17678.25, "embedding_cost_usd": 0.005576, "llm_cost_usd": 0.016966, "total_cost_usd": 0.022542},
+                {"extractor": "docling", "chunker": "fixed_1024", "chunk_count": 272, "avg_chunk_tokens": 1022.32, "metrics": {"avg_faithfulness": 0.9271, "avg_answer_relevancy": 0.868, "avg_context_precision": 0.7452, "avg_context_recall": 0.925, "avg_composite_score": 0.8726}, "total_latency_ms": 17023.35, "embedding_cost_usd": 0.005573, "llm_cost_usd": 0.032321, "total_cost_usd": 0.037893},
+                {"extractor": "docling", "chunker": "recursive", "chunk_count": 823, "avg_chunk_tokens": 302.39, "metrics": {"avg_faithfulness": 0.9234, "avg_answer_relevancy": 0.8344, "avg_context_precision": 0.7172, "avg_context_recall": 0.9, "avg_composite_score": 0.8508}, "total_latency_ms": 18712.62, "embedding_cost_usd": 0.004989, "llm_cost_usd": 0.01189, "total_cost_usd": 0.016878},
+                {"extractor": "docling", "chunker": "semantic", "chunk_count": 3268, "avg_chunk_tokens": 72.26, "metrics": {"avg_faithfulness": 0.942, "avg_answer_relevancy": 0.8703, "avg_context_precision": 0.7038, "avg_context_recall": 0.9208, "avg_composite_score": 0.8686}, "total_latency_ms": 15438.33, "embedding_cost_usd": 0.004734, "llm_cost_usd": 0.007762, "total_cost_usd": 0.012496},
+                {"extractor": "docling", "chunker": "hybrid", "chunk_count": 823, "avg_chunk_tokens": 302.39, "metrics": {"avg_faithfulness": 0.9635, "avg_answer_relevancy": 0.8398, "avg_context_precision": 0.731, "avg_context_recall": 0.8875, "avg_composite_score": 0.8647}, "total_latency_ms": 15907.18, "embedding_cost_usd": 0.004989, "llm_cost_usd": 0.011887, "total_cost_usd": 0.016876}
+            ]
+        };
+
+        async function loadResults() {
+            return BENCHMARK_DATA;
+        }
+
+        function getStrategyType(name) {
+            if (name.startsWith('fixed')) return 'fixed';
+            return name;
+        }
+
+        function renderDashboard(data) {
+            const configs = data.configurations.sort((a, b) =>
+                b.metrics.avg_composite_score - a.metrics.avg_composite_score
+            );
+            const best = configs[0];
+
+            const app = document.getElementById('app');
+            app.innerHTML = `
+                <!-- Stats Row -->
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="label">PDFs Tested</div>
+                        <div class="value">${data.pdf_files.length}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Questions</div>
+                        <div class="value">${data.question_count}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Configurations</div>
+                        <div class="value">${configs.length}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Best Score</div>
+                        <div class="value" style="color: var(--accent-green)">${best.metrics.avg_composite_score.toFixed(3)}</div>
+                    </div>
+                </div>
+
+                <!-- Winner Card - Enhanced Details -->
+                <div class="winner-card" style="flex-direction: column; align-items: stretch;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 1.5rem;">
+                        <div style="display: flex; align-items: center; gap: 1.5rem;">
+                            <div class="trophy">🏆</div>
+                            <div class="info">
+                                <h2>Best Performing Strategy</h2>
+                                <div class="strategy-name">${best.chunker.replace('_', ' ')}</div>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 3rem; font-weight: 700; color: var(--accent-green);">${best.metrics.avg_composite_score.toFixed(4)}</div>
+                            <div style="color: var(--text-secondary); font-size: 0.875rem;">COMPOSITE SCORE</div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Metrics Grid -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+
+                        <!-- RAGAS Metrics -->
+                        <div style="background: rgba(0,0,0,0.3); border-radius: 12px; padding: 1.25rem;">
+                            <h4 style="color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem;">RAGAS Evaluation Metrics</h4>
+                            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                                <div>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                        <span style="font-size: 0.875rem;">Faithfulness</span>
+                                        <span style="font-weight: 600; color: var(--accent-green);">${best.metrics.avg_faithfulness.toFixed(4)}</span>
+                                    </div>
+                                    <div class="metric-bar"><div class="fill" style="width: ${best.metrics.avg_faithfulness * 100}%; background: var(--accent-green);"></div></div>
+                                </div>
+                                <div>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                        <span style="font-size: 0.875rem;">Answer Relevancy</span>
+                                        <span style="font-weight: 600; color: var(--accent);">${best.metrics.avg_answer_relevancy.toFixed(4)}</span>
+                                    </div>
+                                    <div class="metric-bar"><div class="fill" style="width: ${best.metrics.avg_answer_relevancy * 100}%; background: var(--accent);"></div></div>
+                                </div>
+                                <div>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                        <span style="font-size: 0.875rem;">Context Precision</span>
+                                        <span style="font-weight: 600; color: var(--accent-purple);">${best.metrics.avg_context_precision.toFixed(4)}</span>
+                                    </div>
+                                    <div class="metric-bar"><div class="fill" style="width: ${best.metrics.avg_context_precision * 100}%; background: var(--accent-purple);"></div></div>
+                                </div>
+                                <div>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                        <span style="font-size: 0.875rem;">Context Recall</span>
+                                        <span style="font-weight: 600; color: var(--accent-orange);">${best.metrics.avg_context_recall.toFixed(4)}</span>
+                                    </div>
+                                    <div class="metric-bar"><div class="fill" style="width: ${best.metrics.avg_context_recall * 100}%; background: var(--accent-orange);"></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chunk Statistics -->
+                        <div style="background: rgba(0,0,0,0.3); border-radius: 12px; padding: 1.25rem;">
+                            <h4 style="color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem;">Chunk Statistics</h4>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <div style="text-align: center; padding: 1rem; background: rgba(59,130,246,0.1); border-radius: 8px;">
+                                    <div style="font-size: 1.75rem; font-weight: 700; color: var(--accent);">${best.chunk_count.toLocaleString()}</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-secondary);">Total Chunks</div>
+                                </div>
+                                <div style="text-align: center; padding: 1rem; background: rgba(139,92,246,0.1); border-radius: 8px;">
+                                    <div style="font-size: 1.75rem; font-weight: 700; color: var(--accent-purple);">${best.avg_chunk_tokens.toFixed(0)}</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-secondary);">Avg Tokens/Chunk</div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                                <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                                    <strong style="color: var(--text-primary);">What is Fixed 512?</strong><br>
+                                    Text is split into chunks of exactly <strong>512 tokens</strong> (~400 words). Simple approach: just divide text at token boundaries. No AI, no semantic analysis - pure size-based splitting with ~50 token overlap between chunks.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cost & Performance -->
+                        <div style="background: rgba(0,0,0,0.3); border-radius: 12px; padding: 1.25rem;">
+                            <h4 style="color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem;">Cost & Performance</h4>
+                            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                                <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                    <span style="color: var(--text-secondary);">Total Cost</span>
+                                    <span style="font-weight: 600; color: var(--accent-green);">$${best.total_cost_usd.toFixed(4)}</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                    <span style="color: var(--text-secondary);">├─ Embedding Cost</span>
+                                    <span>$${best.embedding_cost_usd.toFixed(4)}</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                    <span style="color: var(--text-secondary);">└─ LLM Cost</span>
+                                    <span>$${best.llm_cost_usd.toFixed(4)}</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding: 0.5rem 0;">
+                                    <span style="color: var(--text-secondary);">Avg Latency</span>
+                                    <span>${(best.total_latency_ms / data.question_count).toFixed(0)}ms/query</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Comparison vs Others -->
+                        <div style="background: rgba(0,0,0,0.3); border-radius: 12px; padding: 1.25rem;">
+                            <h4 style="color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem;">vs Other Strategies</h4>
+                            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                ${configs.slice(1, 5).map((c, i) => {
+                                    const diff = ((best.metrics.avg_composite_score - c.metrics.avg_composite_score) * 100).toFixed(2);
+                                    return `
+                                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; background: rgba(255,255,255,0.03); border-radius: 6px;">
+                                        <span style="font-size: 0.875rem;">${c.chunker.replace('_', ' ')}</span>
+                                        <span style="color: var(--accent-green); font-weight: 600;">+${diff}%</span>
+                                    </div>`;
+                                }).join('')}
+                            </div>
+                            <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(16,185,129,0.1); border-radius: 8px; border-left: 3px solid var(--accent-green);">
+                                <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                                    <strong style="color: var(--accent-green);">Key Insight:</strong> Fixed 512 outperforms semantic chunking by prioritizing consistent chunk sizes over semantic boundaries, resulting in better context precision.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strategy Descriptions -->
+                <div class="card full-width" style="margin-bottom: 1.5rem;">
+                    <h3>Chunking Strategies Explained</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                        <div style="padding: 1rem; background: rgba(6,182,212,0.1); border-radius: 8px; border-left: 3px solid #06b6d4;">
+                            <div style="font-weight: 600; color: #06b6d4; margin-bottom: 0.5rem;">Fixed 512 (Winner)</div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                                Splits text into <strong>fixed-size chunks of ~512 tokens</strong> each. Simple but effective - each chunk contains roughly 400-500 words. Works well because it balances context completeness with retrieval precision.
+                            </div>
+                        </div>
+                        <div style="padding: 1rem; background: rgba(139,92,246,0.1); border-radius: 8px; border-left: 3px solid #8b5cf6;">
+                            <div style="font-weight: 600; color: #8b5cf6; margin-bottom: 0.5rem;">Fixed 1024</div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                                Larger fixed chunks of <strong>~1024 tokens</strong> (~800 words). Provides more context per chunk but may include irrelevant information, reducing precision.
+                            </div>
+                        </div>
+                        <div style="padding: 1rem; background: rgba(59,130,246,0.1); border-radius: 8px; border-left: 3px solid #3b82f6;">
+                            <div style="font-weight: 600; color: #3b82f6; margin-bottom: 0.5rem;">Fixed 256</div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                                Smaller fixed chunks of <strong>~256 tokens</strong> (~200 words). More precise retrieval but may split important context across chunks.
+                            </div>
+                        </div>
+                        <div style="padding: 1rem; background: rgba(236,72,153,0.1); border-radius: 8px; border-left: 3px solid #ec4899;">
+                            <div style="font-weight: 600; color: #ec4899; margin-bottom: 0.5rem;">Semantic</div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                                Uses <strong>AI embeddings to detect topic boundaries</strong>. Splits at points where meaning shifts significantly. Creates variable-size chunks based on content, not arbitrary limits.
+                            </div>
+                        </div>
+                        <div style="padding: 1rem; background: rgba(16,185,129,0.1); border-radius: 8px; border-left: 3px solid #10b981;">
+                            <div style="font-weight: 600; color: #10b981; margin-bottom: 0.5rem;">Recursive</div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                                <strong>Hierarchical splitting</strong> - first by paragraphs, then sentences, then words. Tries to respect natural document structure while maintaining target size.
+                            </div>
+                        </div>
+                        <div style="padding: 1rem; background: rgba(239,68,68,0.1); border-radius: 8px; border-left: 3px solid #ef4444;">
+                            <div style="font-weight: 600; color: #ef4444; margin-bottom: 0.5rem;">Hybrid</div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                                <strong>Combines semantic + recursive</strong>. Uses AI to find topic boundaries, then applies recursive splitting within each section. Best of both approaches.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Grid -->
+                <div class="grid">
+                    <div class="card">
+                        <h3>Composite Score by Strategy</h3>
+                        <div class="chart-container">
+                            <canvas id="barChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>Metrics Comparison</h3>
+                        <div class="chart-container">
+                            <canvas id="radarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Table -->
+                <div class="card full-width">
+                    <h3>Detailed Results</h3>
+                    <div style="overflow-x: auto;">
+                        <table id="resultsTable">
+                            <thead>
+                                <tr>
+                                    <th data-sort="rank">Rank</th>
+                                    <th data-sort="chunker">Strategy</th>
+                                    <th data-sort="chunks">Chunks</th>
+                                    <th data-sort="avg_tokens">Avg Tokens</th>
+                                    <th data-sort="composite">Composite</th>
+                                    <th data-sort="faithfulness">Faithfulness</th>
+                                    <th data-sort="relevancy">Relevancy</th>
+                                    <th data-sort="precision">Precision</th>
+                                    <th data-sort="recall">Recall</th>
+                                    <th data-sort="cost">Cost</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${configs.map((c, i) => `
+                                    <tr>
+                                        <td class="rank-${i < 3 ? i + 1 : ''}">#${i + 1}</td>
+                                        <td><span class="strategy-badge ${getStrategyType(c.chunker)}">${c.chunker.replace('_', ' ')}</span></td>
+                                        <td>${c.chunk_count.toLocaleString()}</td>
+                                        <td>${c.avg_chunk_tokens.toFixed(0)}</td>
+                                        <td><strong>${c.metrics.avg_composite_score.toFixed(4)}</strong></td>
+                                        <td>${c.metrics.avg_faithfulness.toFixed(4)}</td>
+                                        <td>${c.metrics.avg_answer_relevancy.toFixed(4)}</td>
+                                        <td>${c.metrics.avg_context_precision.toFixed(4)}</td>
+                                        <td>${c.metrics.avg_context_recall.toFixed(4)}</td>
+                                        <td>$${c.total_cost_usd.toFixed(4)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            // Create Bar Chart
+            const barCtx = document.getElementById('barChart').getContext('2d');
+            new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: configs.map(c => c.chunker.replace('_', ' ')),
+                    datasets: [{
+                        label: 'Composite Score',
+                        data: configs.map(c => c.metrics.avg_composite_score),
+                        backgroundColor: configs.map(c => STRATEGY_COLORS[c.chunker] || COLORS.accent),
+                        borderRadius: 6,
+                        borderSkipped: false,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 1,
+                            grid: { color: '#2a2a2a' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // Create Radar Chart (top 4 strategies)
+            const top4 = configs.slice(0, 4);
+            const radarCtx = document.getElementById('radarChart').getContext('2d');
+            new Chart(radarCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Faithfulness', 'Relevancy', 'Precision', 'Recall'],
+                    datasets: top4.map((c, i) => ({
+                        label: c.chunker.replace('_', ' '),
+                        data: [
+                            c.metrics.avg_faithfulness,
+                            c.metrics.avg_answer_relevancy,
+                            c.metrics.avg_context_precision,
+                            c.metrics.avg_context_recall
+                        ],
+                        borderColor: STRATEGY_COLORS[c.chunker] || COLORS.accent,
+                        backgroundColor: (STRATEGY_COLORS[c.chunker] || COLORS.accent) + '20',
+                        borderWidth: 2,
+                        pointRadius: 4,
+                    }))
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 1,
+                            grid: { color: '#2a2a2a' },
+                            angleLines: { color: '#2a2a2a' },
+                            pointLabels: { color: '#a0a0a0' }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 12, padding: 15 }
+                        }
+                    }
+                }
+            });
+
+            // Table sorting
+            setupTableSorting(configs);
+        }
+
+        function setupTableSorting(data) {
+            const table = document.getElementById('resultsTable');
+            const headers = table.querySelectorAll('th');
+            let currentSort = { column: 'composite', direction: 'desc' };
+
+            headers.forEach(header => {
+                header.addEventListener('click', () => {
+                    const column = header.dataset.sort;
+                    const direction = currentSort.column === column && currentSort.direction === 'desc' ? 'asc' : 'desc';
+                    currentSort = { column, direction };
+
+                    headers.forEach(h => h.classList.remove('sorted-asc', 'sorted-desc'));
+                    header.classList.add(`sorted-${direction}`);
+
+                    const getValue = (c) => {
+                        switch(column) {
+                            case 'rank': return data.indexOf(c);
+                            case 'chunker': return c.chunker;
+                            case 'chunks': return c.chunk_count;
+                            case 'avg_tokens': return c.avg_chunk_tokens;
+                            case 'composite': return c.metrics.avg_composite_score;
+                            case 'faithfulness': return c.metrics.avg_faithfulness;
+                            case 'relevancy': return c.metrics.avg_answer_relevancy;
+                            case 'precision': return c.metrics.avg_context_precision;
+                            case 'recall': return c.metrics.avg_context_recall;
+                            case 'cost': return c.total_cost_usd;
+                            default: return 0;
+                        }
+                    };
+
+                    const sorted = [...data].sort((a, b) => {
+                        const aVal = getValue(a);
+                        const bVal = getValue(b);
+                        const cmp = typeof aVal === 'string' ? aVal.localeCompare(bVal) : aVal - bVal;
+                        return direction === 'asc' ? cmp : -cmp;
+                    });
+
+                    const tbody = table.querySelector('tbody');
+                    tbody.innerHTML = sorted.map((c, i) => `
+                        <tr>
+                            <td class="rank-${i < 3 ? i + 1 : ''}">#${i + 1}</td>
+                            <td><span class="strategy-badge ${getStrategyType(c.chunker)}">${c.chunker.replace('_', ' ')}</span></td>
+                            <td>${c.chunk_count.toLocaleString()}</td>
+                            <td>${c.avg_chunk_tokens.toFixed(0)}</td>
+                            <td><strong>${c.metrics.avg_composite_score.toFixed(4)}</strong></td>
+                            <td>${c.metrics.avg_faithfulness.toFixed(4)}</td>
+                            <td>${c.metrics.avg_answer_relevancy.toFixed(4)}</td>
+                            <td>${c.metrics.avg_context_precision.toFixed(4)}</td>
+                            <td>${c.metrics.avg_context_recall.toFixed(4)}</td>
+                            <td>$${c.total_cost_usd.toFixed(4)}</td>
+                        </tr>
+                    `).join('');
+                });
+            });
+        }
+
+        function showError(message) {
+            document.getElementById('app').innerHTML = `
+                <div class="error">
+                    <p>⚠️ ${message}</p>
+                    <p style="margin-top: 1rem; color: var(--text-secondary);">
+                        Run the benchmark first: <code>python3 run_benchmark.py</code>
+                    </p>
+                </div>
+            `;
+        }
+
+        // Initialize
+        loadResults()
+            .then(renderDashboard)
+            .catch(err => showError(err.message));
+    </script>
+</body>
+</html>

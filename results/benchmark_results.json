@@ -1,0 +1,133 @@
+{
+  "timestamp": "2026-01-15T13:24:34.682104",
+  "pdf_files": [
+    "data/pdfs/Competitive Strategy - Michael Porter [Qwerty80].pdf",
+    "data/pdfs/Apple 2025 annual report.pdf"
+  ],
+  "question_count": 40,
+  "metadata": {
+    "total_runtime_s": 7004.09997475,
+    "config_count": 7
+  },
+  "configurations": [
+    {
+      "extractor": "docling",
+      "chunker": "fixed_256",
+      "chunk_count": 1029,
+      "avg_chunk_tokens": 255.78,
+      "metrics": {
+        "avg_faithfulness": 0.8728,
+        "avg_answer_relevancy": 0.8768,
+        "avg_context_precision": 0.7596,
+        "avg_context_recall": 0.9125,
+        "avg_composite_score": 0.8593
+      },
+      "total_latency_ms": 16743.57,
+      "embedding_cost_usd": 0.005275,
+      "llm_cost_usd": 0.009232,
+      "total_cost_usd": 0.014507
+    },
+    {
+      "extractor": "docling",
+      "chunker": "fixed_512",
+      "chunk_count": 544,
+      "avg_chunk_tokens": 511.44,
+      "metrics": {
+        "avg_faithfulness": 0.9096,
+        "avg_answer_relevancy": 0.8558,
+        "avg_context_precision": 0.8143,
+        "avg_context_recall": 0.925,
+        "avg_composite_score": 0.8775
+      },
+      "total_latency_ms": 17678.25,
+      "embedding_cost_usd": 0.005576,
+      "llm_cost_usd": 0.016966,
+      "total_cost_usd": 0.022542
+    },
+    {
+      "extractor": "docling",
+      "chunker": "fixed_1024",
+      "chunk_count": 272,
+      "avg_chunk_tokens": 1022.32,
+      "metrics": {
+        "avg_faithfulness": 0.9271,
+        "avg_answer_relevancy": 0.868,
+        "avg_context_precision": 0.7452,
+        "avg_context_recall": 0.925,
+        "avg_composite_score": 0.8726
+      },
+      "total_latency_ms": 17023.35,
+      "embedding_cost_usd": 0.005573,
+      "llm_cost_usd": 0.032321,
+      "total_cost_usd": 0.037893
+    },
+    {
+      "extractor": "docling",
+      "chunker": "recursive",
+      "chunk_count": 823,
+      "avg_chunk_tokens": 302.39,
+      "metrics": {
+        "avg_faithfulness": 0.9234,
+        "avg_answer_relevancy": 0.8344,
+        "avg_context_precision": 0.7172,
+        "avg_context_recall": 0.9,
+        "avg_composite_score": 0.8508
+      },
+      "total_latency_ms": 18712.62,
+      "embedding_cost_usd": 0.004989,
+      "llm_cost_usd": 0.01189,
+      "total_cost_usd": 0.016878
+    },
+    {
+      "extractor": "docling",
+      "chunker": "semantic",
+      "chunk_count": 3268,
+      "avg_chunk_tokens": 72.26,
+      "metrics": {
+        "avg_faithfulness": 0.942,
+        "avg_answer_relevancy": 0.8703,
+        "avg_context_precision": 0.7038,
+        "avg_context_recall": 0.9208,
+        "avg_composite_score": 0.8686
+      },
+      "total_latency_ms": 15438.33,
+      "embedding_cost_usd": 0.004734,
+      "llm_cost_usd": 0.007762,
+      "total_cost_usd": 0.012496
+    },
+    {
+      "extractor": "docling",
+      "chunker": "page",
+      "chunk_count": 0,
+      "avg_chunk_tokens": 0,
+      "metrics": {
+        "avg_faithfulness": 0,
+        "avg_answer_relevancy": 0,
+        "avg_context_precision": 0,
+        "avg_context_recall": 0,
+        "avg_composite_score": 0
+      },
+      "total_latency_ms": 0,
+      "embedding_cost_usd": 0,
+      "llm_cost_usd": 0,
+      "total_cost_usd": 0
+    },
+    {
+      "extractor": "docling",
+      "chunker": "hybrid",
+      "chunk_count": 823,
+      "avg_chunk_tokens": 302.39,
+      "metrics": {
+        "avg_faithfulness": 0.9635,
+        "avg_answer_relevancy": 0.8398,
+        "avg_context_precision": 0.731,
+        "avg_context_recall": 0.8875,
+        "avg_composite_score": 0.8647
+      },
+      "total_latency_ms": 15907.18,
+      "embedding_cost_usd": 0.004989,
+      "llm_cost_usd": 0.011887,
+      "total_cost_usd": 0.016876
+    }
+  ]
+}

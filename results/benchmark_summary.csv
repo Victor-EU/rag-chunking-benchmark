@@ -1,0 +1,8 @@
+extractor,chunker,chunk_count,avg_chunk_tokens,faithfulness,answer_relevancy,context_precision,context_recall,composite_score,latency_ms,cost_usd
+docling,fixed_512,544,511.44,0.9096,0.8558,0.8143,0.925,0.8775,17678.25,0.022542
+docling,fixed_1024,272,1022.32,0.9271,0.868,0.7452,0.925,0.8726,17023.35,0.037893
+docling,semantic,3268,72.26,0.942,0.8703,0.7038,0.9208,0.8686,15438.33,0.012496
+docling,hybrid,823,302.39,0.9635,0.8398,0.731,0.8875,0.8647,15907.18,0.016876
+docling,fixed_256,1029,255.78,0.8728,0.8768,0.7596,0.9125,0.8593,16743.57,0.014507
+docling,recursive,823,302.39,0.9234,0.8344,0.7172,0.9,0.8508,18712.62,0.016878
+docling,page,0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0

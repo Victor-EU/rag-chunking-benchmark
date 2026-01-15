@@ -1,0 +1,142 @@
+{
+  "document": "Competitive Strategy - Michael Porter [Qwerty80].pdf",
+  "description": "Questions for Competitive Strategy by Michael Porter (Note: This is a scanned PDF requiring vision extraction)",
+  "questions": [
+    {
+      "id": "porter_factual_01",
+      "question": "What are the five competitive forces that determine industry profitability according to Porter?",
+      "ground_truth": "The five competitive forces are: (1) Threat of new entrants, (2) Bargaining power of suppliers, (3) Bargaining power of buyers, (4) Threat of substitute products or services, and (5) Rivalry among existing competitors.",
+      "category": "factual_lookup",
+      "source_page": 33,
+      "difficulty": "easy"
+    },
+    {
+      "id": "porter_factual_02",
+      "question": "What is the essence of formulating competitive strategy according to Porter?",
+      "ground_truth": "The essence of formulating competitive strategy is relating a company to its environment. The key aspect of the firm's environment is the industry or industries in which it competes.",
+      "category": "factual_lookup",
+      "source_page": 32,
+      "difficulty": "medium"
+    },
+    {
+      "id": "porter_factual_03",
+      "question": "What does a low-cost position protect the firm against?",
+      "ground_truth": "A low-cost position protects the firm against all five competitive forces because bargaining can only continue to erode profits until those of the next most efficient competitor are eliminated, and because the less efficient competitors will suffer first in the face of competitive pressures.",
+      "category": "factual_lookup",
+      "source_page": 36,
+      "difficulty": "medium"
+    },
+    {
+      "id": "porter_factual_04",
+      "question": "What is differentiation as a generic competitive strategy?",
+      "ground_truth": "Differentiation is a generic strategy of differentiating the product or service offering of the firm, creating something that is perceived industrywide as being unique. Approaches to differentiating can take many forms: design or brand image, technology, features, customer service, dealer network, or other dimensions.",
+      "category": "factual_lookup",
+      "source_page": 37,
+      "difficulty": "medium"
+    },
+    {
+      "id": "porter_factual_05",
+      "question": "What are the three generic competitive strategies identified by Porter?",
+      "ground_truth": "The three generic competitive strategies are: (1) Overall cost leadership, (2) Differentiation, and (3) Focus (which can be either cost focus or differentiation focus).",
+      "category": "factual_lookup",
+      "source_page": 35,
+      "difficulty": "easy"
+    },
+    {
+      "id": "porter_summary_01",
+      "question": "What is the purpose of Chapter 1 in Competitive Strategy?",
+      "ground_truth": "Chapter 1 introduces the concept of structural analysis as a framework for understanding the five fundamental forces of competition in an industry. This framework is the starting point from which much of the subsequent discussion in the book begins.",
+      "category": "summarization",
+      "source_page": 30,
+      "difficulty": "medium"
+    },
+    {
+      "id": "porter_summary_02",
+      "question": "What does Part I of the book cover?",
+      "ground_truth": "Part I lays the analytical foundation for the development of competitive strategy, built on the analysis of industry structure and competitors. It covers the five forces framework, generic competitive strategies, and competitor analysis.",
+      "category": "summarization",
+      "source_page": 30,
+      "difficulty": "medium"
+    },
+    {
+      "id": "porter_summary_03",
+      "question": "What is the Wheel of Competitive Strategy?",
+      "ground_truth": "The Wheel of Competitive Strategy shows that at the center are the firm's goals (definition of how the business is going to compete and its objectives). The spokes of the wheel are the key operating policies including Product Line, Target Markets, Marketing, Sales, Distribution, Manufacturing, Labor, Purchasing, Research and Development, and Finance and Control.",
+      "category": "summarization",
+      "source_page": 25,
+      "difficulty": "hard"
+    },
+    {
+      "id": "porter_multihop_01",
+      "question": "How does cost leadership strategy defend against the five competitive forces?",
+      "ground_truth": "Cost leadership defends against: (1) Rivalry - can still earn returns after competitors have competed away profits; (2) Powerful buyers - can only drive prices to level of next most efficient competitor; (3) Powerful suppliers - provides flexibility to cope with input cost increases; (4) Entry barriers - through scale economies or cost advantages; (5) Substitutes - places firm in favorable position relative to substitutes.",
+      "category": "multi_hop",
+      "source_page": 36,
+      "difficulty": "hard"
+    },
+    {
+      "id": "porter_multihop_02",
+      "question": "What is the relationship between industry structure and profitability according to Porter?",
+      "ground_truth": "The intensity of competition in an industry is rooted in its underlying economic structure and goes beyond the behavior of current competitors. The collective strength of the five forces determines the ultimate profit potential in the industry, where profit potential is measured in terms of long-run return on invested capital. Not all industries have the same potential - they differ fundamentally in their ultimate profit potential as the collective strength of the forces differs.",
+      "category": "multi_hop",
+      "source_page": 32,
+      "difficulty": "hard"
+    },
+    {
+      "id": "porter_needle_01",
+      "question": "What company is mentioned as an example of cost leadership in small horsepower gasoline engines?",
+      "ground_truth": "Briggs and Stratton is mentioned as an example of cost leadership in small horsepower gasoline engines, where it holds a 50 percent worldwide market share.",
+      "category": "needle_in_haystack",
+      "source_page": 36,
+      "difficulty": "hard"
+    },
+    {
+      "id": "porter_needle_02",
+      "question": "What company redesigned its cranes using modularized components and what was the result?",
+      "ground_truth": "Harnischfeger redesigned its cranes for easy manufacture and service using modularized components, configuration changes, and reduced material content. It established subassembly areas and conveyorized assembly line, and ordered parts in large volumes to save costs. This allowed the company to offer an acceptable quality product and drop prices by 15 percent, and its market share has grown rapidly to 25 percent.",
+      "category": "needle_in_haystack",
+      "source_page": 37,
+      "difficulty": "hard"
+    },
+    {
+      "id": "porter_needle_03",
+      "question": "What examples does Porter give of companies using differentiation through brand image?",
+      "ground_truth": "Porter mentions Fieldcrest (in top of the line towels and linens) and Mercedes (in automobiles) as examples of differentiation through design or brand image.",
+      "category": "needle_in_haystack",
+      "source_page": 37,
+      "difficulty": "hard"
+    },
+    {
+      "id": "porter_needle_04",
+      "question": "What is mentioned as an example of differentiation through technology?",
+      "ground_truth": "Hyster (in lift trucks) and MacIntosh (in stereo components) are mentioned as examples of differentiation through technology.",
+      "category": "needle_in_haystack",
+      "source_page": 37,
+      "difficulty": "hard"
+    },
+    {
+      "id": "porter_needle_05",
+      "question": "What does Porter say about Caterpillar Tractor's differentiation strategy?",
+      "ground_truth": "Caterpillar Tractor differentiates itself along several dimensions. It is known not only for its dealer network and excellent spare parts availability but also for its extremely high-quality durable products, all of which are crucial in heavy equipment where downtime is very expensive.",
+      "category": "needle_in_haystack",
+      "source_page": 37,
+      "difficulty": "hard"
+    },
+    {
+      "id": "porter_table_01",
+      "question": "What are the elements shown in the Wheel of Competitive Strategy diagram?",
+      "ground_truth": "The Wheel of Competitive Strategy shows Goals at the center (definition of how business is going to compete, objectives for profitability, growth, market share, social responsiveness, etc.), surrounded by spokes representing key operating policies: Product Line, Target Markets, Marketing, Sales, Distribution, Manufacturing, Labor, Purchasing, Research and Development, and Finance and Control.",
+      "category": "table_query",
+      "source_page": 25,
+      "difficulty": "medium"
+    },
+    {
+      "id": "porter_table_02",
+      "question": "What are the elements shown in the Forces Driving Industry Competition diagram?",
+      "ground_truth": "The Forces Driving Industry Competition diagram shows five forces: Potential Entrants (threat of new entrants) at top, Suppliers (bargaining power of suppliers) on left, Buyers (bargaining power of buyers) on right, Substitutes (threat of substitute products or services) at bottom, and Industry Competitors (rivalry among existing firms) in the center.",
+      "category": "table_query",
+      "source_page": 33,
+      "difficulty": "medium"
+    }
+  ]
+}

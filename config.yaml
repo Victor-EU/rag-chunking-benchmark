@@ -1,0 +1,62 @@
+# RAG Chunking Benchmark Configuration
+# Focus: Comparing chunking strategies with Docling extraction
+
+openai:
+  api_key: ${OPENAI_API_KEY}
+  embedding_model: "text-embedding-3-small"
+  llm_model: "gpt-4o-mini"
+
+# PDF extraction - using Docling only (handles both text and scanned PDFs via OCR)
+extractors:
+  - name: "docling"
+    enabled: true
+
+# Chunking strategies to benchmark (the main variable)
+chunkers:
+  fixed_256:
+    type: "fixed"
+    chunk_size: 256
+    overlap: 26
+    enabled: true
+
+  fixed_512:
+    type: "fixed"
+    chunk_size: 512
+    overlap: 77
+    enabled: true
+
+  fixed_1024:
+    type: "fixed"
+    chunk_size: 1024
+    overlap: 154
+    enabled: true
+
+  recursive:
+    type: "recursive"
+    chunk_size: 512
+    overlap: 77
+    separators: ["\n\n", "\n", ". ", " "]
+    enabled: true
+
+  semantic:
+    type: "semantic"
+    breakpoint_threshold: 0.5
+    enabled: true
+
+  page:
+    type: "page"
+    enabled: true
+
+  hybrid:
+    type: "hybrid"
+    chunk_size: 512
+    breakpoint_threshold: 0.5
+    enabled: true
+
+# Retrieval settings
+retrieval:
+  top_k: 5
+
+# Paths
+data_dir: "./data"
+results_dir: "./results"

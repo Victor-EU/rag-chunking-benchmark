@@ -1,0 +1,17 @@
+{
+  "extractor": "docling",
+  "chunker": "fixed_512",
+  "chunk_count": 544,
+  "avg_chunk_tokens": 511.44,
+  "metrics": {
+    "avg_faithfulness": 0.9096,
+    "avg_answer_relevancy": 0.8558,
+    "avg_context_precision": 0.8143,
+    "avg_context_recall": 0.925,
+    "avg_composite_score": 0.8775
+  },
+  "total_latency_ms": 17678.25,
+  "embedding_cost_usd": 0.005576,
+  "llm_cost_usd": 0.016966,
+  "total_cost_usd": 0.022542
+}
